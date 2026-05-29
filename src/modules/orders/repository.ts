@@ -1,78 +1,97 @@
-import { connectToDatabase } from "@/lib/db";
-import { OrderModel } from "@/models/Order";
+import prisma from "@/lib/prisma";
 
 export async function getNextQueuePosition() {
-  await connectToDatabase();
-  const order = await OrderModel.findOne({ status: "queued" })
-    .sort({ queuePosition: -1 })
-    .select({ queuePosition: 1 })
-    .lean();
+  const order = await prisma.order.findFirst({
+    where: { status: "queued" },
+    orderBy: { queuePosition: "desc" },
+    select: { queuePosition: true },
+  });
 
   return (order?.queuePosition ?? 0) + 1;
 }
 
 export async function createOrder(userId: string, songId: string, queuePosition: number) {
-  await connectToDatabase();
-  return OrderModel.create({
-    user: userId,
-    song: songId,
-    status: "queued",
-    queuePosition,
+  return prisma.order.create({
+    data: {
+      userId,
+      songId,
+      status: "queued",
+      queuePosition,
+    },
+    include: {
+      user: true,
+      song: true,
+    },
   });
 }
 
 export async function listOrders(status?: string): Promise<any[]> {
-  await connectToDatabase();
-  const filter =
-    status && ["queued", "playing", "completed"].includes(status) ? { status } : {};
+  const where =
+    status === "queued" || status === "playing" || status === "completed"
+      ? { status: status as "queued" | "playing" | "completed" }
+      : undefined;
 
-  return (await OrderModel.find(filter)
-    .sort({ queuePosition: 1, createdAt: 1 })
-    .populate("song")
-    .populate("user")
-    .lean()) as any[];
+  return prisma.order.findMany({
+    where,
+    orderBy: [{ queuePosition: "asc" }, { createdAt: "asc" }],
+    include: {
+      user: true,
+      song: true,
+    },
+  });
 }
 
 export async function getOrderById(orderId: string): Promise<any> {
-  await connectToDatabase();
-  return OrderModel.findById(orderId).populate("song").populate("user");
+  return prisma.order.findUnique({
+    where: { id: orderId },
+    include: {
+      user: true,
+      song: true,
+    },
+  });
 }
 
 export async function updateOrderStatus(orderId: string, status: "queued" | "playing" | "completed") {
-  await connectToDatabase();
-  return (await OrderModel.findByIdAndUpdate(orderId, { $set: { status } }, { new: true })
-    .populate("song")
-    .populate("user")
-    .lean()) as any;
+  return prisma.order.update({
+    where: { id: orderId },
+    data: { status },
+    include: {
+      user: true,
+      song: true,
+    },
+  });
 }
 
 export async function reorderQueuedOrders(orderedIds: string[]) {
-  await connectToDatabase();
-  const updates = orderedIds.map((id, index) =>
-    OrderModel.updateOne(
-      { _id: id, status: "queued" },
-      { $set: { queuePosition: index + 1 } },
+  await Promise.all(
+    orderedIds.map((id, index) =>
+      prisma.order.updateMany({
+        where: { id, status: "queued" },
+        data: { queuePosition: index + 1 },
+      }),
     ),
   );
-
-  await Promise.all(updates);
 }
 
 export async function deleteOrderById(orderId: string) {
-  await connectToDatabase();
-  return OrderModel.findByIdAndDelete(orderId).lean();
+  return prisma.order.delete({
+    where: { id: orderId },
+  });
 }
 
 export async function normalizeQueuedOrderPositions() {
-  await connectToDatabase();
-  const queuedOrders = await OrderModel.find({ status: "queued" })
-    .sort({ queuePosition: 1, createdAt: 1 })
-    .select({ _id: 1 })
-    .lean();
+  const queuedOrders = await prisma.order.findMany({
+    where: { status: "queued" },
+    orderBy: [{ queuePosition: "asc" }, { createdAt: "asc" }],
+    select: { id: true },
+  });
 
-  const updates = queuedOrders.map((order, index) =>
-    OrderModel.updateOne({ _id: order._id }, { $set: { queuePosition: index + 1 } }),
+  await Promise.all(
+    queuedOrders.map((order, index) =>
+      prisma.order.update({
+        where: { id: order.id },
+        data: { queuePosition: index + 1 },
+      }),
+    ),
   );
-
-  await Promise.all(updates);
 }

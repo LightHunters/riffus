@@ -83,7 +83,7 @@ export async function searchSongs(query: string, limit: number): Promise<SongDTO
       providerDtos = upserted.map(toSongDTO);
     } catch {
       providerDtos = providerSongs.map((song, index) => ({
-        _id: `external-${song.source}-${song.deezerId ?? song.itunesTrackId ?? index}`,
+        id: `external-${song.source}-${song.deezerId ?? song.itunesTrackId ?? index}`,
         title: song.title,
         artist: song.artist,
         album: song.album ?? "",

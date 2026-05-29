@@ -27,10 +27,18 @@ NEXT_PUBLIC_API_URL=http://localhost:4001
 1. Install dependencies:
    - `npm install`
 2. Create `.env` from `.env.example`.
-3. Set at least:
-   - `MONGO_URI`
-4. Start:
+3. Set required environment variables for the frontend:
+   - `DATABASE_URL` (PostgreSQL connection string for Prisma)
+   - `NEXT_PUBLIC_API_URL` if using the independent backend
+4. prisma migration and generate:
+   - `npm run prisma:migrate`
+   - `npm run prisma:generate`
+   - `npm run prisma:seed`
+5. Start development:
    - `npm run dev`
+6. Build and start production:
+   - `npm run build`
+   - `npm run start`
 
 ## Independent Backend (NestJS) Setup
 1. Go to backend:
@@ -38,15 +46,18 @@ NEXT_PUBLIC_API_URL=http://localhost:4001
 2. Install:
    - `npm install`
 3. Create backend env from `backend/.env.example`.
-4. Run Prisma:
-   - `npm run prisma:generate`
+4. Run Prisma:ate`
    - `npm run prisma:migrate`
    - `npm run prisma:seed`
 5. Start backend:
    - `npm run start:dev`
 
+   - `npm run prisma:gener
 Default backend URL: `http://localhost:4001`
 Swagger docs: `http://localhost:4001/docs`
+
+you can also see your database studio
+- `npm run prisma:studio`
 
 ## API Contract (Both Backends)
 Envelope:

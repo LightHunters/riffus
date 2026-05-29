@@ -1,16 +1,16 @@
 export type OrderStatus = "queued" | "playing" | "completed";
 
 export type OrderDTO = {
-  _id: string;
+  id: string;
   user: {
-    _id: string;
+    id: string;
     name: string;
     membershipType: string;
     avatar: string;
     role: string;
   };
   song: {
-    _id: string;
+    id: string;
     title: string;
     artist: string;
     coverImage: string;
