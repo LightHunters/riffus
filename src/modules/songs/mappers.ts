@@ -1,11 +1,20 @@
-import { SongDocument } from "@/models/Song";
 import { SongDTO } from "@/modules/songs/types";
 
-type MaybeSong = Partial<SongDocument> & { _id?: unknown };
+type MaybeSong = {
+  id?: unknown;
+  title?: string;
+  artist?: string;
+  album?: string;
+  coverImage?: string;
+  playCount?: number;
+  lastPlayed?: Date | string | null;
+  previewUrl?: string;
+  source?: SongDTO["source"];
+};
 
 export function toSongDTO(song: MaybeSong): SongDTO {
   return {
-    _id: String(song._id ?? ""),
+    id: String(song.id ?? ""),
     title: song.title ?? "",
     artist: song.artist ?? "",
     album: song.album ?? "",

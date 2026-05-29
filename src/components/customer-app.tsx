@@ -73,7 +73,7 @@ const Icon = {
 
 function TopBar({ user }: { user: UserDTO | null }) {
   const currentUser = user ?? {
-    _id: "guest",
+    id: "guest",
     name: "Guest",
     membershipType: "Guest" as const,
     avatar: "https://i.pravatar.cc/60?img=5",
@@ -134,7 +134,7 @@ function RecentlyPlayed({ songs, onPlay }: { songs: SongDTO[]; onPlay: (song: So
       <div className="mt-3 overflow-x-auto px-5">
         <div className="flex min-w-max gap-4">
           {songs.map((song) => (
-            <motion.div key={song._id} whileHover={{ y: -4 }} className="w-28 shrink-0 cursor-pointer" onClick={() => onPlay(song)}>
+            <motion.div key={song.id} whileHover={{ y: -4 }} className="w-28 shrink-0 cursor-pointer" onClick={() => onPlay(song)}>
               <div className="h-28 w-28 overflow-hidden rounded-xl shadow-[0_10px_30px_rgba(0,0,0,0.35)]">
                 <img src={song.coverImage} alt={song.title} className="h-full w-full object-cover" />
               </div>
@@ -163,7 +163,7 @@ function SearchResults({
         {songs.length > 0 ? (
           songs.map((song) => (
             <motion.div
-              key={song._id}
+              key={song.id}
               whileHover={{ scale: 1.01 }}
               className="glass flex items-center gap-3 rounded-2xl bg-[rgba(17,16,33,0.6)] p-3"
             >
@@ -210,7 +210,7 @@ function RecommendedList({
         {/* card Music */}
         {songs.map((song) => (
           <motion.div
-            key={song._id}
+            key={song.id}
             whileHover={{ scale: 1.01 }}
             className="glass flex items-center gap-3 rounded-2xl bg-[rgba(17,16,33,0.6)] p-0.8"
           >
@@ -324,13 +324,13 @@ export function CustomerApp() {
 
   async function handlePlay(song: SongDTO) {
     setCurrentSong(song);
-    await fetch(apiUrl(`/api/songs/${song._id}/play`), {
+    await fetch(apiUrl(`/api/songs/${song.id}/play`), {
       method: "POST",
     }).catch(() => null);
   }
 
   async function handleOrder(song: SongDTO) {
-    if (!user?._id) {
+    if (!user?.id) {
       setToast("User unavailable");
       return;
     }
@@ -338,7 +338,7 @@ export function CustomerApp() {
       const res = await fetch(apiUrl("/api/orders"), {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ userId: user._id, songId: song._id }),
+        body: JSON.stringify({ userId: user.id, songId: song.id }),
       });
       const payload = (await res.json()) as ApiResponse<unknown>;
       if (!payload.success) {

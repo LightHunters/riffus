@@ -1,16 +1,16 @@
 import { OrderDTO } from "@/modules/orders/types";
 
 type OrderLike = {
-  _id?: unknown;
+  id?: unknown;
   user?: {
-    _id?: unknown;
+    id?: unknown;
     name?: string;
     membershipType?: string;
     avatar?: string;
     role?: string;
   };
   song?: {
-    _id?: unknown;
+    id?: unknown;
     title?: string;
     artist?: string;
     coverImage?: string;
@@ -24,16 +24,16 @@ type OrderLike = {
 
 export function toOrderDTO(order: OrderLike): OrderDTO {
   return {
-    _id: String(order._id ?? ""),
+    id: String(order.id ?? ""),
     user: {
-      _id: String(order.user?._id ?? ""),
+      id: String(order.user?.id ?? ""),
       name: order.user?.name ?? "Guest",
       membershipType: order.user?.membershipType ?? "Guest",
       avatar: order.user?.avatar ?? "",
       role: order.user?.role ?? "customer",
     },
     song: {
-      _id: String(order.song?._id ?? ""),
+      id: String(order.song?.id ?? ""),
       title: order.song?.title ?? "",
       artist: order.song?.artist ?? "",
       coverImage: order.song?.coverImage ?? "",

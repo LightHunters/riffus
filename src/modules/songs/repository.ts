@@ -1,89 +1,94 @@
-import { connectToDatabase } from "@/lib/db";
-import { SongModel } from "@/models/Song";
+import prisma from "@/lib/prisma";
 import { ProviderSong } from "@/modules/songs/types";
 
 export async function findRecentSongs(limit: number) {
-  await connectToDatabase();
-  return SongModel.find({
-    lastPlayed: { $exists: true },
-  })
-    .sort({ lastPlayed: -1 })
-    .limit(limit)
-    .lean();
+  return prisma.song.findMany({
+    where: { lastPlayed: { not: null } },
+    orderBy: { lastPlayed: "desc" },
+    take: limit,
+  });
 }
 
 export async function findRecommendedSongs(limit: number) {
-  await connectToDatabase();
-  return SongModel.find({})
-    .sort({ playCount: -1, lastPlayed: -1 })
-    .limit(limit)
-    .lean();
+  return prisma.song.findMany({
+    orderBy: [{ playCount: "desc" }, { lastPlayed: "desc" }],
+    take: limit,
+  });
 }
 
 export async function findLocalSongs(query: string, limit: number) {
-  await connectToDatabase();
-  return SongModel.find({
-    $or: [
-      { title: { $regex: query, $options: "i" } },
-      { artist: { $regex: query, $options: "i" } },
-      { album: { $regex: query, $options: "i" } },
-    ],
-  })
-    .limit(limit)
-    .lean();
+  const normalized = query.trim();
+  return prisma.song.findMany({
+    where: {
+      OR: [
+        { title: { contains: normalized, mode: "insensitive" } },
+        { artist: { contains: normalized, mode: "insensitive" } },
+        { album: { contains: normalized, mode: "insensitive" } },
+      ],
+    },
+    take: limit,
+  });
 }
 
 export async function findSongById(songId: string) {
-  await connectToDatabase();
-  return SongModel.findById(songId);
+  return prisma.song.findUnique({ where: { id: songId } });
 }
 
 export async function incrementPlay(songId: string) {
-  await connectToDatabase();
-  return SongModel.findByIdAndUpdate(
-    songId,
-    {
-      $inc: { playCount: 1 },
-      $set: { lastPlayed: new Date() },
+  return prisma.song.update({
+    where: { id: songId },
+    data: {
+      playCount: { increment: 1 },
+      lastPlayed: new Date(),
     },
-    { new: true },
-  ).lean();
+  });
 }
 
 export async function upsertProviderSongs(songs: ProviderSong[]) {
-  await connectToDatabase();
-  const writes = songs.map((song) => {
-    const filter = song.deezerId
-      ? { deezerId: song.deezerId }
-      : song.itunesTrackId
-        ? { itunesTrackId: song.itunesTrackId }
-        : {
+  return Promise.all(
+    songs.map(async (song) => {
+      const existing =
+        song.deezerId != null
+          ? await prisma.song.findUnique({ where: { deezerId: song.deezerId } })
+          : song.itunesTrackId != null
+          ? await prisma.song.findUnique({ where: { itunesTrackId: song.itunesTrackId } })
+          : await prisma.song.findFirst({
+              where: {
+                title: song.title,
+                artist: song.artist,
+                album: song.album ?? "",
+              },
+            });
+
+      if (existing) {
+        return prisma.song.update({
+          where: { id: existing.id },
+          data: {
             title: song.title,
             artist: song.artist,
             album: song.album ?? "",
-          };
+            coverImage: song.coverImage,
+            previewUrl: song.previewUrl ?? "",
+            source: song.source,
+            deezerId: song.deezerId ?? existing.deezerId,
+            itunesTrackId: song.itunesTrackId ?? existing.itunesTrackId,
+          },
+        });
+      }
 
-    return SongModel.findOneAndUpdate(
-      filter,
-      {
-        $set: {
+      return prisma.song.create({
+        data: {
           title: song.title,
           artist: song.artist,
           album: song.album ?? "",
           coverImage: song.coverImage,
           previewUrl: song.previewUrl ?? "",
           source: song.source,
-          ...(song.deezerId ? { deezerId: song.deezerId } : {}),
-          ...(song.itunesTrackId ? { itunesTrackId: song.itunesTrackId } : {}),
+          deezerId: song.deezerId,
+          itunesTrackId: song.itunesTrackId,
+          playCount: 0,
         },
-        $setOnInsert: { playCount: 0 },
-      },
-      {
-        upsert: true,
-        new: true,
-      },
-    ).lean();
-  });
-
-  return Promise.all(writes);
+      });
+    }),
+  );
 }

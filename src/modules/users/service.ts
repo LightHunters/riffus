@@ -1,12 +1,11 @@
-import { connectToDatabase } from "@/lib/db";
-import { UserModel } from "@/models/User";
 import { toUserDTO } from "@/modules/users/mappers";
 import { UserDTO } from "@/modules/users/types";
-
+import prismaClient from '@/lib/prisma'
+// Create demo user with owner role
 export async function getOrCreateDemoUser(role: "customer" | "owner" = "customer"): Promise<UserDTO> {
   const name = role === "owner" ? "Cafe Owner" : "Guest";
   const fallbackUser: UserDTO = {
-    _id: role === "owner" ? "demo-owner" : "demo-customer",
+    id: role === "owner" ? "demo-owner" : "demo-customer",
     name,
     membershipType: role === "owner" ? "Gold" : "Guest",
     avatar:
@@ -17,20 +16,26 @@ export async function getOrCreateDemoUser(role: "customer" | "owner" = "customer
   };
 
   try {
-    await connectToDatabase();
-    const existing = await UserModel.findOne({ name, role }).lean();
+    const existing = await prismaClient.user.findFirst({
+      where: {
+        name,
+        role
+      },
+    });
     if (existing) {
       return toUserDTO(existing);
     }
 
-    const created = await UserModel.create({
-      name,
-      membershipType: role === "owner" ? "Gold" : "Guest",
-      avatar: fallbackUser.avatar,
-      role,
-    });
+    const created = await prismaClient.user.create({
+      data: {
+        name,
+        membershipType: role === "owner" ? "Gold" : "Guest",
+        avatar: fallbackUser.avatar,
+        role,
+      }
+    })
 
-    return toUserDTO(created.toObject());
+    return toUserDTO(created);
   } catch {
     return fallbackUser;
   }

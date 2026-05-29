@@ -1,5 +1,5 @@
 export type UserDTO = {
-  _id: string;
+  id: string;
   name: string;
   membershipType: "Gold" | "Silver" | "Bronze" | "Guest";
   avatar: string;

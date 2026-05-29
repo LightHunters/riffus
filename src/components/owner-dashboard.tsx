@@ -76,7 +76,7 @@ export function OwnerDashboard() {
 
   async function move(orderId: string, direction: "up" | "down") {
     const queuedOrders = orders.filter((order) => order.status === "queued");
-    const idx = queuedOrders.findIndex((item) => item._id === orderId);
+    const idx = queuedOrders.findIndex((item) => item.id === orderId);
     if (idx < 0) return;
     if (direction === "up" && idx === 0) return;
     if (direction === "down" && idx === queuedOrders.length - 1) return;
@@ -87,7 +87,7 @@ export function OwnerDashboard() {
     if (!item) return;
     clone.splice(target, 0, item);
 
-    const orderedIds = clone.map((queuedOrder) => queuedOrder._id);
+    const orderedIds = clone.map((queuedOrder) => queuedOrder.id);
     const res = await fetch(apiUrl("/api/orders/reorder"), {
       method: "POST",
       headers,
@@ -128,7 +128,7 @@ export function OwnerDashboard() {
           <h3 className="px-1 text-base font-semibold sm:text-lg">Queued</h3>
           {queued.map((order) => (
             <article
-              key={order._id}
+              key={order.id}
               className="mt-2 grid grid-cols-[48px_1fr_auto] items-center gap-2 rounded-lg bg-[rgba(17,16,33,0.6)] px-2 py-1.5 sm:grid-cols-[52px_1fr_auto] sm:gap-2.5"
             >
               <img
@@ -145,7 +145,7 @@ export function OwnerDashboard() {
                 <button
                   type="button"
                   className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-[rgba(255,91,91,0.15)] text-white/80 transition hover:bg-[rgba(255,91,91,0.24)] hover:text-white"
-                  onClick={() => removeOrder(order._id)}
+                  onClick={() => removeOrder(order.id)}
                   aria-label={`Delete ${order.song.title}`}
                   title="Delete order"
                 >
@@ -167,21 +167,21 @@ export function OwnerDashboard() {
                   <button
                     type="button"
                     className="rounded-md bg-white/10 px-2 py-1 text-[11px] hover:bg-white/15 sm:text-xs"
-                    onClick={() => move(order._id, "up")}
+                    onClick={() => move(order.id, "up")}
                   >
                     Up
                   </button>
                   <button
                     type="button"
                     className="rounded-md bg-white/10 px-2 py-1 text-[11px] hover:bg-white/15 sm:text-xs"
-                    onClick={() => move(order._id, "down")}
+                    onClick={() => move(order.id, "down")}
                   >
                     Down
                   </button>
                   <button
                     type="button"
                     className="rounded-md bg-[#6b5cff] px-2 py-1 text-[11px] text-white hover:opacity-90 sm:text-xs"
-                    onClick={() => updateStatus(order._id, "playing")}
+                    onClick={() => updateStatus(order.id, "playing")}
                   >
                     Play
                   </button>
@@ -195,7 +195,7 @@ export function OwnerDashboard() {
           <h3 className="px-1 text-base font-semibold sm:text-lg">Playing</h3>
           {playing.map((order) => (
             <article
-              key={order._id}
+              key={order.id}
               className="mt-2 grid grid-cols-[48px_1fr_auto] items-center gap-2 rounded-lg bg-[rgba(17,16,33,0.6)] px-2 py-1.5 sm:grid-cols-[52px_1fr_auto] sm:gap-2.5"
             >
               <img
@@ -210,7 +210,7 @@ export function OwnerDashboard() {
               <button
                 type="button"
                 className="rounded-md bg-[#6b5cff] px-2.5 py-1.5 text-[11px] text-white hover:opacity-90 sm:px-3 sm:text-xs"
-                onClick={() => updateStatus(order._id, "completed")}
+                onClick={() => updateStatus(order.id, "completed")}
               >
                 Complete
               </button>
@@ -222,7 +222,7 @@ export function OwnerDashboard() {
           <h3 className="px-1 text-base font-semibold sm:text-lg">Completed</h3>
           {completed.map((order) => (
             <article
-              key={order._id}
+              key={order.id}
               className="mt-2 grid grid-cols-[48px_1fr_auto] items-center gap-2 rounded-lg bg-[rgba(17,16,33,0.6)] px-2 py-1.5 sm:grid-cols-[52px_1fr_auto] sm:gap-2.5"
             >
               <img
@@ -237,7 +237,7 @@ export function OwnerDashboard() {
               <button
                 type="button"
                 className="rounded-md bg-white/10 px-2.5 py-1.5 text-[11px] hover:bg-white/15 sm:px-3 sm:text-xs"
-                onClick={() => updateStatus(order._id, "queued")}
+                onClick={() => updateStatus(order.id, "queued")}
               >
                 Re-queue
               </button>

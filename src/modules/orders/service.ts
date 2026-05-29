@@ -1,6 +1,4 @@
-import { SongModel } from "@/models/Song";
-import { UserModel } from "@/models/User";
-import { connectToDatabase } from "@/lib/db";
+import prisma from "@/lib/prisma";
 import { toOrderDTO } from "@/modules/orders/mappers";
 import {
   createOrder,
@@ -15,8 +13,11 @@ import {
 import { OrderDTO, OrderStatus } from "@/modules/orders/types";
 
 export async function createSongOrder(userId: string, songId: string): Promise<OrderDTO> {
-  await connectToDatabase();
-  const [user, song] = await Promise.all([UserModel.findById(userId), SongModel.findById(songId)]);
+  const [user, song] = await Promise.all([
+    prisma.user.findUnique({ where: { id: userId } }),
+    prisma.song.findUnique({ where: { id: songId } }),
+  ]);
+
   if (!user) {
     throw new Error("User not found");
   }
@@ -26,11 +27,7 @@ export async function createSongOrder(userId: string, songId: string): Promise<O
 
   const queuePosition = await getNextQueuePosition();
   const order = await createOrder(userId, songId, queuePosition);
-  const hydrated = await getOrderById(String(order._id));
-  if (!hydrated) {
-    throw new Error("Order not found after creation");
-  }
-  return toOrderDTO(hydrated.toObject());
+  return toOrderDTO(order);
 }
 
 export async function getOrders(status?: string): Promise<OrderDTO[]> {

@@ -176,7 +176,7 @@ export function CafeMusicPage() {
               {nextSongs.length > 0 ? (
                 nextSongs.map((order, index) => (
                   <div
-                    key={order._id}
+                    key={order.id}
                     className="flex items-center gap-3 rounded-2xl border border-white/8 bg-white/[0.03] px-3 py-3"
                   >
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ff8f5a]/15 text-sm font-semibold text-[#ffd5bf]">
@@ -211,7 +211,7 @@ export function CafeMusicPage() {
             <div className="mt-4 space-y-3">
               {recommended.map((song) => (
                 <div
-                  key={song._id}
+                  key={song.id}
                   className="flex items-center gap-3 rounded-2xl border border-white/8 bg-white/[0.03] px-3 py-3"
                 >
                   <img src={song.coverImage} alt={song.title} className="h-14 w-14 rounded-xl object-cover" />
